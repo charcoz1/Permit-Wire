@@ -9,7 +9,7 @@ Every city issues building permits and publishes them as public records. A permi
 
 ## What is real today
 
-- Data comes live from 10 official open-data portals (New York City, Austin, Los Angeles, Chicago, New Orleans, San Francisco, Cincinnati, Baton Rouge, Montgomery County MD, Mesa). About 28,000 permits in the last 37 days.
+- Data comes live from 23 official open-data portals, listed in `src/lib/cities.ts` (New York City, Austin, Los Angeles, Chicago, Orlando, Seattle and 17 more). About 38,000 permits in the last 37 days.
 - `npm run fetch` pulls them. `npm run build` builds the site into `out/`. `npm run digest` writes each subscriber's file.
 - **It has no customers and earns nothing yet.** It is not online, takes no payments and sends no email until the steps below are done.
 
@@ -40,7 +40,7 @@ The job has never run on GitHub, and the Stripe and email steps have never run a
 1. **GitHub:** create an empty repo, push this folder, turn on Pages (Settings → Pages → Source: GitHub Actions).
 2. **Domain:** buy one and set `url` in `src/site.ts`.
 3. **Stripe:** create a $39/month product and a Payment Link for it. On the link add two dropdown fields:
-   - key `city`, with one option per city, values: `new_york austin los_angeles chicago new_orleans san_francisco cincinnati baton_rouge montgomery_county mesa`
+   - key `city`, with one option per city, values are the city keys in `src/lib/cities.ts` with underscores instead of hyphens (`new_york`, `austin`, `los_angeles`, `collin_county` and so on)
    - key `trade`, values: `all roofing solar hvac electrical plumbing new_construction remodel demolition pool fence_deck windows_siding`
    Paste the link into `checkoutUrl` in `src/site.ts`. Create a restricted key with read access to Checkout Sessions and Subscriptions and save it as repo secret `STRIPE_KEY`. Turn on the customer portal and save its link as repo variable `STRIPE_PORTAL_URL`.
 4. **Email:** create a Resend account, verify the domain, add secrets `RESEND_API_KEY`, `DIGEST_FROM` (for example `Permit Wire <leads@yourdomain.com>`) and `OWNER_EMAIL`.
@@ -60,4 +60,4 @@ The job has never run on GitHub, and the Stripe and email steps have never run a
 
 ## Adding a city
 
-Add one entry to `CITIES` in `src/lib/cities.ts` (portal host, dataset id, date field and a field mapping). Any Socrata open-data portal works the same way. Checked and skipped for stale data: Dallas, Kansas City, Honolulu.
+Add one entry to `CITIES` in `src/lib/cities.ts` (portal host, dataset id, date field and a field mapping). Any Socrata open-data portal works the same way. Checked and skipped for stale or thin data: Dallas, Kansas City, Honolulu, Sonoma County, Prince George's County.

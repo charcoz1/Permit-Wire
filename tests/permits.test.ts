@@ -20,6 +20,8 @@ test("classify sorts real permit wording into trades", () => {
   assert.deepEqual(classify("Residential Building", "New single family residence, 2 story"), ["new-construction"]);
   assert.deepEqual(classify("Electrical", "Install rooftop PV system 7.2kW", {}), ["solar", "roofing", "electrical"]);
   assert.deepEqual(classify("Bldg-Addition", "Room addition with rooftop panels", { solar: true }), ["solar", "roofing", "remodel"]);
+  assert.deepEqual(classify("Single Family/Duplex Building (New)", "Construct northeast one-family dwelling"), ["new-construction"]);
+  assert.deepEqual(classify("Residential Electrical Permit (New)", "Add circuits"), ["electrical"]);                 // "(New)" on a trade permit is not a new building
   assert.deepEqual(classify("Sign", "Annual facilities"), ["other"]);
 });
 

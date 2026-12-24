@@ -11,7 +11,7 @@ const RULES: [Trade, RegExp][] = [
   ["pool", /\bpools?\b|\bspa\b|hot tub/],
   ["fence-deck", /\bfenc|\bdecks?\b|patio|pergola|retaining wall|carport/],
   ["windows-siding", /window|\bdoors?\b|siding/],
-  ["new-construction", /new (construction|building|single|sfr|sfd|home|house|dwelling|residen|duplex|two.?family|multi|commercial|townho|apartment|structure)|\bnew const|\berect|ground.?up|\badu\b|accessory dwelling/],
+  ["new-construction", /new (construction|building|single|sfr|sfd|home|house|dwelling|residen|duplex|two.?family|multi|commercial|townho|apartment|structure)|\bnew const|\berect|ground.?up|\badu\b|building (permit )?\(new\)|construct (\w+[ -]){0,4}(dwelling|residence|building|townho|duplex|house\b)|accessory dwelling/],
   ["remodel", /remodel|renovat|alter|addition|interior|kitchen|bath|tenant (improvement|finish|build)|build.?out|\bfinish (the )?basement|rehab|repair|convert/],
 ];
 

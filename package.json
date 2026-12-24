@@ -1,0 +1,17 @@
+{
+  "name": "permit-leads",
+  "version": "0.1.0",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "type": "module",
+  "scripts": {
+    "fetch": "node --experimental-strip-types scripts/fetch.ts",
+    "digest": "node --experimental-strip-types scripts/digest.ts",
+    "dev": "next dev -p 3300",
+    "build": "next build",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/"
+  },
+  "dependencies": { "next": "^15.5.31", "react": "^19.3.1", "react-dom": "^19.3.1" },
+  "devDependencies": { "@tailwindcss/postcss": "^4.3.5", "@types/node": "^26.6.12", "@types/react": "^19.3.4", "@types/react-dom": "^19.3.0", "tailwindcss": "^4.3.5", "typescript": "^5.9.3" }
+}

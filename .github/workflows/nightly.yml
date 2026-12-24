@@ -1,0 +1,41 @@
+# Every morning: pull new permits, email subscribers, rebuild the site and publish it.
+# Not yet run: this file has never executed on GitHub. Check the first run by hand.
+name: nightly
+on:
+  schedule:
+    - cron: "15 11 * * *"   # 11:15 UTC, early morning in every US time zone
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency: { group: nightly, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run fetch
+      - name: Email subscribers (does nothing until the three secrets are set)
+        run: npm run digest
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          DIGEST_FROM: ${{ secrets.DIGEST_FROM }}
+          SUBSCRIBERS_JSON: ${{ secrets.SUBSCRIBERS_JSON }}
+      - run: npm run build
+      - name: Save what was seen, so tomorrow knows what is new
+        run: |
+          git config user.name "permit-bot"
+          git config user.email "noreply@users.noreply.github.com"
+          git add data/public.json data/seen.json public/sample-austin.csv
+          git diff --cached --quiet || git commit -m "Daily permit update"
+          git push
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: out }
+      - id: deploy
+        uses: actions/deploy-pages@v4

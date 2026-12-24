@@ -38,4 +38,11 @@ const link = await post("payment_links", {
   ...dropdown(0, "city", "Which city?", CITIES.map((c) => ({ label: `${c.name}, ${c.state}`, value: plain(c.key) }))),
   ...dropdown(1, "trade", "Which trade?", [{ label: "All trades", value: "all" }, ...TRADES.map((t) => ({ label: t.name, value: plain(t.key) }))]),
 });
-console.log(`${key.includes("_test_") ? "TEST MODE (no real money). " : ""}Payment link created:\n${link.url}\n\nGive this link to Claude, or paste it into checkoutUrl in src/site.ts. Then delete private/stripe-key.txt.`);
+const tradeOptions = [{ label: "All trades", value: "all" }, ...TRADES.map((t) => ({ label: t.name, value: plain(t.key) }))];
+const priceAll = await post("prices", { product: product.id, currency: "usd", unit_amount: String(site.priceAll * 100), "recurring[interval]": "month", nickname: "Every city" });
+const linkAll = await post("payment_links", { "line_items[0][price]": priceAll.id, "line_items[0][quantity]": "1", ...dropdown(0, "trade", "Which trade?", tradeOptions) });
+const mode = key.includes("_test_") ? "TEST MODE (no real money). " : "";
+console.log(mode + "Payment links created:");
+console.log("  one city, " + site.price + " dollars a month:    " + link.url);
+console.log("  every city, " + site.priceAll + " dollars a month: " + linkAll.url);
+console.log("Give these links to Claude, or paste them into checkoutUrl and checkoutUrlAll in src/site.ts. Then delete private/stripe-key.txt.");

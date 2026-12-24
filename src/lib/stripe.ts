@@ -23,8 +23,10 @@ export function subscribersFrom(sessions: Session[], activeIds: Set<string>): { 
     // Stripe only allows letters and digits in option values, so "new-york" is stored there as "newyork".
     const city = CITIES.find((c) => plain(c.key) === plain(field("city")))?.key ?? field("city"), trade = TRADES.find((t) => plain(t.key) === plain(field("trade")))?.key ?? "";
     if (!email) { problems.push(`${id}: no email on the payment`); continue; }
-    if (!CITIES.some((c) => c.key === city)) { problems.push(`${id}: unknown city "${city}"`); continue; }
-    subs.push({ id, email, cities: [city], trades: trade ? [trade as Trade] : "all" });
+    // The every-city plan's payment page has no city question at all.
+    const everyCity = !s.custom_fields?.some((f) => f.key === "city");
+    if (!everyCity && !CITIES.some((c) => c.key === city)) { problems.push(`${id}: unknown city "${city}"`); continue; }
+    subs.push({ id, email, cities: everyCity ? CITIES.map((c) => c.key) : [city], trades: trade ? [trade as Trade] : "all" });
   }
   return { subs, problems };
 }

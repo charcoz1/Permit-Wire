@@ -75,8 +75,9 @@ test("only people with an active Stripe subscription get emails", () => {
     { subscription: "sub_4", customer_details: { email: "c@x.com" }, custom_fields: f("atlantis", "all") },
     { subscription: "sub_1", customer_details: { email: "a@x.com" }, custom_fields: f("austin", "roofing") },     // listed twice
     { subscription: null, customer_details: { email: "oneoff@x.com" }, custom_fields: [] },
+    { subscription: "sub_5", customer_details: { email: "big@x.com" }, custom_fields: [{ key: "trade", dropdown: { value: "all" } }] },   // every-city plan
   ];
-  const { subs, problems } = subscribersFrom(sessions, new Set(["sub_1", "sub_2", "sub_4"]));
-  assert.deepEqual(subs, [{ id: "sub_1", email: "a@x.com", cities: ["austin"], trades: ["roofing"] }, { id: "sub_2", email: "b@x.com", cities: ["new-york"], trades: ["windows-siding"] }]);
+  const { subs, problems } = subscribersFrom(sessions, new Set(["sub_1", "sub_2", "sub_4", "sub_5"]));
+  assert.deepEqual(subs, [{ id: "sub_1", email: "a@x.com", cities: ["austin"], trades: ["roofing"] }, { id: "sub_2", email: "b@x.com", cities: ["new-york"], trades: ["windows-siding"] }, { id: "sub_5", email: "big@x.com", cities: CITIES.map((c) => c.key), trades: "all" }]);
   assert.deepEqual(problems, ['sub_4: unknown city "atlantis"']);
 });

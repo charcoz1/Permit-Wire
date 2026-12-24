@@ -35,8 +35,8 @@ export function Footer() {
 }
 
 /** The buy button. Until a checkout link is set in src/site.ts it says plainly that sign-ups are not open yet. */
-export function Cta({ label = `Start for $${site.price} a month`, note = true }: { label?: string; note?: boolean }) {
-  if (site.checkoutUrl) return <span className="inline-flex flex-wrap items-center gap-3"><a className="btn" href={site.checkoutUrl}>{label}</a>{note && <span className="text-[14px] text-dim">Per city. Cancel any time.</span>}</span>;
+export function Cta({ label = `Start for $${site.price} a month`, note = true, url = site.checkoutUrl }: { label?: string; note?: boolean; url?: string }) {
+  if (url) return <span className="inline-flex flex-wrap items-center gap-3"><a className="btn" href={url}>{label}</a>{note && <span className="text-[14px] text-dim">Per city. Cancel any time.</span>}</span>;
   return (
     <span className="inline-flex flex-wrap items-center gap-3">
       <span className="rounded-lg border border-line bg-accent-soft px-4 py-2.5 text-[15px] font-semibold text-ink">Sign-ups are not open yet.</span>

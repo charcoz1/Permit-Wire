@@ -60,7 +60,7 @@ export default function Home() {
 
       <section className="mx-auto max-w-6xl px-4 pt-14">
         <div className="card flex flex-wrap items-center justify-between gap-4 p-6">
-          <div><h2 className="text-[24px] font-extrabold tracking-tight">${site.price} a month per city</h2><p className="text-dim">Every trade included. Daily email with a spreadsheet file. Cancel any time.</p></div>
+          <div><h2 className="text-[24px] font-extrabold tracking-tight">${site.price} a month per city, or ${site.priceAll} for all {CITIES.length}</h2><p className="text-dim">Every trade included. Daily email with a spreadsheet file. Cancel any time.</p></div>
           <Cta />
         </div>
       </section>

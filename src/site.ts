@@ -6,6 +6,10 @@ export const site = {
   url: process.env.SITE_URL ?? "https://charcoz1.github.io/Permit-Wire",
   /** Price shown on the site, per city per month. */
   price: 39,
+  /** Price for every city we cover, per month. Aimed at suppliers and companies that work several markets. */
+  priceAll: 199,
+  /** Stripe Payment Link for the every-city plan. */
+  checkoutUrlAll: "",
   /** Your Stripe Payment Link (https://buy.stripe.com/...). While empty, the site says sign-ups are not open yet. */
   checkoutUrl: "",
   /** An address buyers can write to. While empty, no contact link is shown. */

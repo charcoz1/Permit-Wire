@@ -1,5 +1,5 @@
 # Every morning: pull new permits, email subscribers, rebuild the site and publish it.
-# Not yet run: this file has never executed on GitHub. Check the first run by hand.
+# Runs on every push to main, every morning on a timer, and by hand from the Actions tab.
 name: nightly
 on:
   push:

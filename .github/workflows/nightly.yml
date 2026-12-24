@@ -21,18 +21,20 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run fetch
-      - name: Email subscribers (does nothing until the three secrets are set)
+      - name: Email subscribers (does nothing until the secrets are set)
         run: npm run digest
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           DIGEST_FROM: ${{ secrets.DIGEST_FROM }}
-          SUBSCRIBERS_JSON: ${{ secrets.SUBSCRIBERS_JSON }}
+          STRIPE_KEY: ${{ secrets.STRIPE_KEY }}
+          STRIPE_PORTAL_URL: ${{ vars.STRIPE_PORTAL_URL }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
       - run: npm run build
       - name: Save what was seen, so tomorrow knows what is new
         run: |
           git config user.name "permit-bot"
           git config user.email "noreply@users.noreply.github.com"
-          git add data/public.json data/seen.json public/sample-austin.csv
+          git add data/public.json data/seen.json data/welcomed.json public/sample-austin.csv
           git diff --cached --quiet || git commit -m "Daily permit update"
           git push
       - uses: actions/upload-pages-artifact@v3

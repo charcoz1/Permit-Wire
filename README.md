@@ -23,16 +23,34 @@ Every city issues building permits and publishes them as public records. A permi
 | `npm run digest -- 7` | Same, but the last 7 days (a new subscriber's first email) |
 | `npm test` | Tests for the trade sorting, city mapping, public/private split and spreadsheet output |
 
-## Steps only the owner can do
+## How it runs itself
 
-1. **Put it online.** Create an empty GitHub repo, push this folder, and turn on Pages (Settings → Pages → Source: GitHub Actions). `.github/workflows/nightly.yml` then refreshes the data and site every morning. That workflow has not been run yet; watch the first run.
-2. **Buy a domain** and set it in `src/site.ts` (`url`).
-3. **Take payments.** Create a Stripe Payment Link for a $39/month subscription and paste it into `checkoutUrl` in `src/site.ts`. Until then the site says "Sign-ups are not open yet."
-4. **Send email.** Create a Resend account, verify the domain, and add repo secrets `RESEND_API_KEY` and `DIGEST_FROM` (for example `Permit Wire <leads@yourdomain.com>`).
-5. **Add subscribers.** When Stripe tells you someone paid, add them to the `SUBSCRIBERS_JSON` secret:
-   `[{"email":"pat@acmeroofing.com","cities":["austin"],"trades":["roofing"],"minValue":5000}]`
-   (`"trades":"all"` sends everything). Remove them when they cancel. This step is manual for now.
-6. **Get a lawyer to read `/terms/`** before charging anyone.
+Once set up, one scheduled job (`.github/workflows/nightly.yml`) does everything each morning with nobody involved:
+
+1. Pulls new permits from every city.
+2. Reads Stripe for who is paying right now. Paying adds someone; cancelling removes them.
+3. Emails each subscriber their new permits. A new subscriber's first email covers the last 7 days.
+4. Rebuilds and publishes the website.
+5. Emails the owner only if something needs attention (a city feed down or stale, an email that failed, a payment with a city it doesn't recognise), plus a short summary every Monday.
+
+The job has never run on GitHub, and the Stripe and email steps have never run against real accounts. Watch the first run.
+
+## One-time setup (owner, about an hour)
+
+1. **GitHub:** create an empty repo, push this folder, turn on Pages (Settings → Pages → Source: GitHub Actions).
+2. **Domain:** buy one and set `url` in `src/site.ts`.
+3. **Stripe:** create a $39/month product and a Payment Link for it. On the link add two dropdown fields:
+   - key `city`, with one option per city, values: `new_york austin los_angeles chicago new_orleans san_francisco cincinnati baton_rouge montgomery_county mesa`
+   - key `trade`, values: `all roofing solar hvac electrical plumbing new_construction remodel demolition pool fence_deck windows_siding`
+   Paste the link into `checkoutUrl` in `src/site.ts`. Create a restricted key with read access to Checkout Sessions and Subscriptions and save it as repo secret `STRIPE_KEY`. Turn on the customer portal and save its link as repo variable `STRIPE_PORTAL_URL`.
+4. **Email:** create a Resend account, verify the domain, add secrets `RESEND_API_KEY`, `DIGEST_FROM` (for example `Permit Wire <leads@yourdomain.com>`) and `OWNER_EMAIL`.
+5. **Lawyer:** have one read `/terms/` before charging anyone.
+
+## What is not automated
+
+- **Finding customers.** The site is built to be found in search, but nothing here advertises it or contacts anyone.
+- **Replies from customers** and refunds.
+- **A city changing its data format.** The owner's report will say the feed is down or stale; the mapping in `src/lib/cities.ts` then needs a fix.
 
 ## Rules this project keeps
 

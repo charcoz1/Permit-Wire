@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { cityByKey, CITIES, normalize } from "../src/lib/cities.ts";
 import { classify } from "../src/lib/classify.ts";
 import { daysAgo, pick, publicView, toCsv } from "../src/lib/csv.ts";
+import { subscribersFrom } from "../src/lib/stripe.ts";
 import type { Permit } from "../src/lib/types.ts";
 
 test("classify sorts real permit wording into trades", () => {
@@ -61,4 +62,19 @@ test("csv is safe to open in a spreadsheet", () => {
   const lines = csv.split("\r\n");
   assert.equal(lines[0], "Issued,City,Address,ZIP,Trades,Permit type,Description,Declared value,Contractor on permit,Permit number");
   assert.equal(lines[1], '2026-12-20,Austin,1 MAIN ST,,Roofing,Building,"Replace ""old"" roof, add vents",12000,"\'=HYPERLINK(""http://x"")",1');
+});
+
+test("only people with an active Stripe subscription get emails", () => {
+  const f = (city: string, trade: string) => [{ key: "city", dropdown: { value: city } }, { key: "trade", dropdown: { value: trade } }];
+  const sessions = [
+    { subscription: "sub_1", customer_details: { email: "a@x.com" }, custom_fields: f("austin", "roofing") },
+    { subscription: "sub_2", customer_details: { email: "b@x.com" }, custom_fields: f("new_york", "all") },        // Stripe option values cannot hold hyphens
+    { subscription: "sub_3", customer_details: { email: "gone@x.com" }, custom_fields: f("austin", "all") },      // cancelled
+    { subscription: "sub_4", customer_details: { email: "c@x.com" }, custom_fields: f("atlantis", "all") },
+    { subscription: "sub_1", customer_details: { email: "a@x.com" }, custom_fields: f("austin", "roofing") },     // listed twice
+    { subscription: null, customer_details: { email: "oneoff@x.com" }, custom_fields: [] },
+  ];
+  const { subs, problems } = subscribersFrom(sessions, new Set(["sub_1", "sub_2", "sub_4"]));
+  assert.deepEqual(subs, [{ id: "sub_1", email: "a@x.com", cities: ["austin"], trades: ["roofing"] }, { id: "sub_2", email: "b@x.com", cities: ["new-york"], trades: "all" }]);
+  assert.deepEqual(problems, ['sub_4: unknown city "atlantis"']);
 });

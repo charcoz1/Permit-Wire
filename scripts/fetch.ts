@@ -61,6 +61,10 @@ const fresh = all.filter((p) => !seenBefore.has(keyOf(p)) && (!firstRun || p.dat
 const kept = [...seenBefore].filter((k) => failed.includes(k.split("|")[0] ?? ""));
 writeFileSync("data/seen.json", JSON.stringify([...new Set([...kept, ...all.map(keyOf)])]));
 writeFileSync("private/new.json", JSON.stringify({ today, permits: fresh }));
+// Health notes for the owner's report: a city that failed, or whose newest permit is more than 10 days old.
+const warnings = [...failed.map((k) => `${k}: the city's data feed did not answer`), ...stats.filter((x) => x.ok && x.newest < daysAgo(today, 10)).map((x) => `${x.city}: newest permit is ${x.newest || "missing"}, the city may have stopped updating`)];
+writeFileSync("private/health.json", JSON.stringify({ warnings }));
+if (warnings.length) console.log("Warnings:\n- " + warnings.join("\n- "));
 console.log(`${fresh.length} permits are new since the last run.`);
 writeFileSync("private/permits.json", JSON.stringify({ fetchedAt: new Date().toISOString(), today, permits: all }));
 writeFileSync("data/public.json", JSON.stringify({ fetchedAt: new Date().toISOString(), today, windowDays: WINDOW_DAYS, delayDays: PUBLIC_DELAY_DAYS, stats, rows }));

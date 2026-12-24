@@ -4,7 +4,7 @@ import { Cta } from "@/components/Shell";
 import { CITIES } from "@/lib/cities";
 import { DATA, num, statsOf, TOTAL, usd } from "@/lib/data";
 import { TRADES } from "@/lib/types";
-import { site } from "@/site";
+import { asset, site } from "@/site";
 
 export default function Home() {
   const sample = DATA.rows.filter((p) => (p.value ?? 0) >= 50_000 && !p.trades.includes("other")).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (b.value ?? 0) - (a.value ?? 0))).slice(0, 120);
@@ -54,7 +54,7 @@ export default function Home() {
 
       <section className="mx-auto max-w-6xl px-4 pt-14">
         <h2 className="text-[26px] font-extrabold tracking-tight">Real permits, a week old</h2>
-        <p className="mt-1 max-w-2xl text-dim">These are actual records, $50,000 and up, from every city we cover. Subscribers get them the morning they appear, with the contractor&apos;s name. <a href="/sample-austin.csv" download>Download a sample of the paid file</a>.</p>
+        <p className="mt-1 max-w-2xl text-dim">These are actual records, $50,000 and up, from every city we cover. Subscribers get them the morning they appear, with the contractor&apos;s name. <a href={asset("/sample-austin.csv")} download>Download a sample of the paid file</a>.</p>
         <div className="mt-5"><PermitTable rows={sample} /></div>
       </section>
 

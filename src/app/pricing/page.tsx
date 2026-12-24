@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Cta } from "@/components/Shell";
 import { CITIES } from "@/lib/cities";
 import { DATA, num, statsOf } from "@/lib/data";
-import { site } from "@/site";
+import { asset, site } from "@/site";
 
 export const metadata: Metadata = { title: "Pricing", description: `$${site.price} a month per city for a daily spreadsheet of new building permits, every trade included.`, alternates: { canonical: "/pricing/" } };
 
@@ -31,7 +31,7 @@ export default function Pricing() {
           <h2 className="text-[16px] font-bold">What a month looks like</h2>
           <table className="num mt-2 w-full text-[14.5px]"><thead><tr className="border-b border-line text-left text-[12.5px] uppercase tracking-wide text-faint"><th scope="col" className="py-2 font-semibold">City</th><th scope="col" className="py-2 text-right font-semibold">Permits, last {DATA.windowDays} days</th></tr></thead>
             <tbody>{CITIES.map((c) => <tr key={c.key} className="border-b border-line last:border-0"><th scope="row" className="py-1.5 text-left font-medium">{c.name}, {c.state}</th><td className="py-1.5 text-right">{num(statsOf(c.key).month)}</td></tr>)}</tbody></table>
-          <p className="mt-3 text-[14px] text-dim"><a href="/sample-austin.csv" download>Download a real sample file</a> (Austin, a week old) to see the columns before you pay.</p>
+          <p className="mt-3 text-[14px] text-dim"><a href={asset("/sample-austin.csv")} download>Download a real sample file</a> (Austin, a week old) to see the columns before you pay.</p>
         </div>
       </div>
       <section className="prose mt-10 max-w-2xl"><h2>Questions</h2>{FAQS.map(([q, a]) => <div key={q}><h3>{q}</h3><p>{a}</p></div>)}</section>

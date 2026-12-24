@@ -2,6 +2,9 @@
 # Not yet run: this file has never executed on GitHub. Check the first run by hand.
 name: nightly
 on:
+  push:
+    branches: [main]
+    paths-ignore: ["data/**", "public/sample-austin.csv"]
   schedule:
     - cron: "15 11 * * *"   # 11:15 UTC, early morning in every US time zone
   workflow_dispatch:
@@ -29,7 +32,12 @@ jobs:
           STRIPE_KEY: ${{ secrets.STRIPE_KEY }}
           STRIPE_PORTAL_URL: ${{ vars.STRIPE_PORTAL_URL }}
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+      - id: pages
+        uses: actions/configure-pages@v5
       - run: npm run build
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
       - name: Save what was seen, so tomorrow knows what is new
         run: |
           git config user.name "permit-bot"

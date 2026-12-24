@@ -7,6 +7,7 @@
   "scripts": {
     "fetch": "node --experimental-strip-types scripts/fetch.ts",
     "digest": "node --experimental-strip-types scripts/digest.ts",
+    "stripe-setup": "node --experimental-strip-types scripts/stripe-setup.ts",
     "dev": "next dev -p 3300",
     "build": "next build",
     "typecheck": "tsc --noEmit",

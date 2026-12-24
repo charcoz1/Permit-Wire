@@ -4,6 +4,8 @@ import { TRADES, type Trade } from "./types.ts";
 
 /** The parts of a Stripe Checkout Session we read. The buyer picks city and trade in dropdowns on the payment page. */
 export interface Session { subscription?: string | null; customer_details?: { email?: string | null } | null; custom_fields?: { key: string; dropdown?: { value?: string | null } | null }[] | null }
+/** A key reduced to what Stripe accepts as a dropdown value: letters and digits only. */
+export const plain = (key: string): string => key.toLowerCase().replace(/[^a-z0-9]/g, "");
 export interface PaidSubscriber extends Subscriber { id: string }
 
 /**
@@ -18,10 +20,11 @@ export function subscribersFrom(sessions: Session[], activeIds: Set<string>): { 
     if (!id || !activeIds.has(id) || seen.has(id)) continue;
     seen.add(id);
     const field = (k: string) => s.custom_fields?.find((f) => f.key === k)?.dropdown?.value ?? "";
-    const city = field("city").replace(/_/g, "-"), trade = field("trade").replace(/_/g, "-");
+    // Stripe only allows letters and digits in option values, so "new-york" is stored there as "newyork".
+    const city = CITIES.find((c) => plain(c.key) === plain(field("city")))?.key ?? field("city"), trade = TRADES.find((t) => plain(t.key) === plain(field("trade")))?.key ?? "";
     if (!email) { problems.push(`${id}: no email on the payment`); continue; }
     if (!CITIES.some((c) => c.key === city)) { problems.push(`${id}: unknown city "${city}"`); continue; }
-    subs.push({ id, email, cities: [city], trades: TRADES.some((t) => t.key === trade) ? [trade as Trade] : "all" });
+    subs.push({ id, email, cities: [city], trades: trade ? [trade as Trade] : "all" });
   }
   return { subs, problems };
 }

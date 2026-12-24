@@ -70,13 +70,13 @@ test("only people with an active Stripe subscription get emails", () => {
   const f = (city: string, trade: string) => [{ key: "city", dropdown: { value: city } }, { key: "trade", dropdown: { value: trade } }];
   const sessions = [
     { subscription: "sub_1", customer_details: { email: "a@x.com" }, custom_fields: f("austin", "roofing") },
-    { subscription: "sub_2", customer_details: { email: "b@x.com" }, custom_fields: f("new_york", "all") },        // Stripe option values cannot hold hyphens
+    { subscription: "sub_2", customer_details: { email: "b@x.com" }, custom_fields: f("newyork", "windowssiding") },   // Stripe option values hold only letters and digits
     { subscription: "sub_3", customer_details: { email: "gone@x.com" }, custom_fields: f("austin", "all") },      // cancelled
     { subscription: "sub_4", customer_details: { email: "c@x.com" }, custom_fields: f("atlantis", "all") },
     { subscription: "sub_1", customer_details: { email: "a@x.com" }, custom_fields: f("austin", "roofing") },     // listed twice
     { subscription: null, customer_details: { email: "oneoff@x.com" }, custom_fields: [] },
   ];
   const { subs, problems } = subscribersFrom(sessions, new Set(["sub_1", "sub_2", "sub_4"]));
-  assert.deepEqual(subs, [{ id: "sub_1", email: "a@x.com", cities: ["austin"], trades: ["roofing"] }, { id: "sub_2", email: "b@x.com", cities: ["new-york"], trades: "all" }]);
+  assert.deepEqual(subs, [{ id: "sub_1", email: "a@x.com", cities: ["austin"], trades: ["roofing"] }, { id: "sub_2", email: "b@x.com", cities: ["new-york"], trades: ["windows-siding"] }]);
   assert.deepEqual(problems, ['sub_4: unknown city "atlantis"']);
 });

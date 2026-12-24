@@ -11,7 +11,7 @@ Every city issues building permits and publishes them as public records. A permi
 
 - Data comes live from 23 official open-data portals, listed in `src/lib/cities.ts` (New York City, Austin, Los Angeles, Chicago, Orlando, Seattle and 17 more). About 38,000 permits in the last 37 days.
 - `npm run fetch` pulls them. `npm run build` builds the site into `out/`. `npm run digest` writes each subscriber's file.
-- **It has no customers and earns nothing yet.** It is not online, takes no payments and sends no email until the steps below are done.
+- **It has no customers and earns nothing yet.** It is online, but takes no payments and sends no email until the steps below are done.
 
 ## Commands
 
@@ -33,11 +33,11 @@ Once set up, one scheduled job (`.github/workflows/nightly.yml`) does everything
 4. Rebuilds and publishes the website.
 5. Emails the owner only if something needs attention (a city feed down or stale, an email that failed, a payment with a city it doesn't recognise), plus a short summary every Monday.
 
-The job has never run on GitHub, and the Stripe and email steps have never run against real accounts. Watch the first run.
+The job first ran successfully on GitHub on 2026-12-23 and the site is live at https://charcoz1.github.io/Permit-Wire/. The Stripe and email steps have never run against real accounts.
 
 ## One-time setup (owner, about an hour)
 
-1. **GitHub:** create an empty repo, push this folder, turn on Pages (Settings → Pages → Source: GitHub Actions).
+1. **GitHub:** done. Repo `charcoz1/Permit-Wire`, Pages on.
 2. **Domain:** buy one and set `url` in `src/site.ts`.
 3. **Stripe:** create a $39/month product and a Payment Link for it. On the link add two dropdown fields:
    - key `city`, with one option per city, values are the city keys in `src/lib/cities.ts` with underscores instead of hyphens (`new_york`, `austin`, `los_angeles`, `collin_county` and so on)
